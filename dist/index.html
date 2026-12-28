@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pump Ledger — Petrol Pump Offline System</title>
+  <title>PetroCount — Petrol Pump Offline System</title>
   <style>
 
     :root {
@@ -44,6 +44,45 @@
       z-index: 60;
       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
       -webkit-overflow-scrolling: touch;
+    }
+    .petrocount-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(115deg, #1e1b4b 0%, #1d4ed8 42%, #0284c7 70%, #ea580c 100%);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 8px;
+      padding: 3px 10px 3px 6px;
+      flex-shrink: 0;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(14,165,233,0.32), inset 0 1px 0 rgba(255,255,255,0.18);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .petrocount-brand:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 3px 12px rgba(249,115,22,0.42), inset 0 1px 0 rgba(255,255,255,0.28);
+      transform: translateY(-0.5px);
+    }
+    .petrocount-brand svg {
+      height: 26px;
+      width: auto;
+      display: block;
+      background: #ffffff;
+      border-radius: 5px;
+      padding: 1px;
+    }
+    .petrocount-brand-text {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      line-height: 1;
+      white-space: nowrap;
+      background: linear-gradient(90deg, #bae6fd 0%, #38bdf8 44%, #fb923c 72%, #fde047 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 1px 1px rgba(15,23,42,0.55));
     }
     .topbar-group {
       display: flex;
@@ -1600,7 +1639,20 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
   <!-- Top Bar (Real-Time Calendar centered in header) -->
   <div class="topbar">
     <div class="topbar-group">
-      <button type="button" class="btn btn-menu" onclick="toggleDrawer(true)">☰ Menu</button>
+      <button type="button" class="petrocount-brand" onclick="toggleDrawer(true)" title="Open Menu (PetroCount)">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="22" y="14" width="56" height="92" rx="10" fill="#0b2e59"/>
+          <rect x="30" y="23" width="40" height="32" rx="4" fill="#ffffff"/>
+          <text x="50" y="48" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="900" fill="#0b2e59">₹</text>
+          <rect x="14" y="100" width="72" height="10" rx="3" fill="#0b2e59"/>
+          <rect x="22" y="64" width="56" height="20" fill="#ffffff"/>
+          <text x="50" y="78" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.2" font-weight="900" fill="#0b2e59">PetroCount</text>
+          <path d="M78 40 C92 40, 96 52, 96 66 L96 86 C96 96, 86 98, 84 89 L84 62" fill="none" stroke="#0b2e59" stroke-width="5" stroke-linecap="round"/>
+          <path d="M84 30 L96 42 L92 54 L86 52 Z" fill="#0b2e59"/>
+          <line x1="84" y1="30" x2="78" y2="24" stroke="#0b2e59" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <span class="petrocount-brand-text">PetroCount</span>
+      </button>
       <button type="button" class="btn btn-save" onclick="manualSave()" title="Save (Ctrl + S)">💾 Save</button>
       <button type="button" class="btn btn-new" onclick="startNewShift()">✨ New Shift</button>
       <button type="button" class="btn btn-new" id="btnCarryOpening" title="पिछली शिफ़्ट की Closing को इस शिफ़्ट की Opening में भरें" onclick="carryOpeningFromPrevShift()">📥 Load Opening</button>
@@ -2312,7 +2364,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const today = getTodayISO();
       return {
         meta: {
-          pumpName: 'Pump Ledger',
+          pumpName: 'PetroCount',
           dealerCode: '',
           stationSub: '',
           date: today,
@@ -2371,6 +2423,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const def = getDefaultState();
       const s = Object.assign({}, def, parsed);
       s.meta = Object.assign({}, def.meta, parsed.meta || {}, { date: keepDate || getActiveBusinessDate() });
+      if (!s.meta.pumpName || s.meta.pumpName === 'Pump Ledger') s.meta.pumpName = 'PetroCount';
       s.rates = Object.assign({}, def.rates, parsed.rates || {});
 
       if (!Array.isArray(s.fuelTypes) || !s.fuelTypes.length) {
@@ -2649,7 +2702,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         try {
           const handle = await window.showSaveFilePicker({
             suggestedName: suggested,
-            types: [{ description: 'Pump Ledger JSON File', accept: { 'application/json': ['.json'] } }]
+            types: [{ description: 'PetroCount JSON File', accept: { 'application/json': ['.json'] } }]
           });
           await writeStateToHandle(handle);
           saveShiftToHistory(true, handle.name);
@@ -3552,7 +3605,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
           @media(max-width:480px){#oilDsmPanel{padding:10px}#oilDsmPanel .oil-dsm-card{width:98vw;max-width:98vw;max-height:85vh}#oilDsmPanel .oil-dsm-table th,#oilDsmPanel .oil-dsm-table td{padding:6px 3px;font-size:10px}}
         </style>
         <div class="card-box">
-          <div class="card-head"><div class="card-head-title">🛢️ Oil &amp; Lubricants — Stock Register</div><button type="button" class="btn btn-sm btn-oil-products" onclick="openOilMasterFullPage()">🛢️ Oil Products</button></div>
+          <div class="card-head"><div class="card-head-title">🛢️ Oil &amp; Lubricants — Stock Register</div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-add-colorful" onclick="openAddProductFromStockRegister()">+ New Product</button><button type="button" class="btn btn-sm btn-oil-products" onclick="openOilMasterFullPage()">🛢️ Oil Products</button></div></div>
           <div class="oil-register-layout">
             <div class="table-wrap" style="width:100%;max-width:100%;min-width:0;overflow-x:auto;">
               <table class="oil-register-table">
@@ -5574,6 +5627,88 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       }
       showToast(`✅ "${clean}${cleanRate > 0 ? ' (₹' + cleanRate + ')' : ''}" Oil Products मास्टर लिस्ट में जुड़ गया`);
     }
+    function openAddProductFromStockRegister() {
+      if (typeof ensureWritable === 'function' && !ensureWritable()) return;
+      const isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = 'none';
+      const hdrEx = document.getElementById('modalHeaderExtra');
+      if (hdrEx) hdrEx.innerHTML = '';
+      document.getElementById('modalHeading').textContent = isEn ? '➕ Add New Oil / Lubricant Product' : '➕ नया Oil / Lubricant प्रोडक्ट जोड़ें';
+      document.getElementById('modalContent').innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+          <div>
+            <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">${isEn ? 'Product Name *' : 'प्रोडक्ट का नाम *'}</label>
+            <input type="text" id="srNewProdName" placeholder="e.g. MAK 4T Plus" style="width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13.5px; font-weight:700;" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">${isEn ? 'Pack Size' : 'पैक साइज़'}</label>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <input type="number" id="srNewProdPack" min="0" step="any" placeholder="1000" style="flex:1; min-width:0; padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; text-align:center;" />
+                <select id="srNewProdPackUnit" style="width:82px; padding:7px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; font-weight:700; background:#fff; color:#111827; cursor:pointer;">
+                  ${((Array.isArray(state.oilUnits) && state.oilUnits.length) ? state.oilUnits : ['ml', 'Litre', 'gm', 'kg', 'Pcs']).map(u => `<option value="${escAttr(u)}">${escAttr(u)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">${isEn ? 'Opening Stock' : 'ओपनिंग स्टॉक'}</label>
+              <input type="number" id="srNewProdStock" min="0" step="1" value="0" style="width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; text-align:center;" />
+            </div>
+          </div>
+          <div>
+            <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">${isEn ? 'Rate (₹)' : 'रेट (₹)'}</label>
+            <input type="number" id="srNewProdRate" min="0" step="0.01" value="0" style="width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13.5px; font-weight:700; text-align:center;" />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid #e5e7eb;">
+            <button type="button" class="btn btn-light" onclick="closeModal()">${isEn ? 'Cancel' : 'रद्द करें'}</button>
+            <button type="button" class="btn btn-save" onclick="saveNewProductFromStockRegister()">✅ ${isEn ? 'Add Product' : 'प्रोडक्ट जोड़ें'}</button>
+          </div>
+        </div>
+      `;
+      document.body.classList.add('modal-open-lock');
+      document.getElementById('modalWrap').classList.add('show');
+      setTimeout(() => document.getElementById('srNewProdName')?.focus(), 40);
+    }
+
+    function saveNewProductFromStockRegister() {
+      const name = String(document.getElementById('srNewProdName')?.value || '').trim();
+      const _packVal = String(document.getElementById('srNewProdPack')?.value || '').trim();
+      const _packUnit = String(document.getElementById('srNewProdPackUnit')?.value || '').trim();
+      const packSize = typeof combinePackSize === 'function' ? combinePackSize(_packVal, _packUnit) : (_packVal ? `${_packVal} ${_packUnit}`.trim() : '');
+      const stock = Math.max(0, parseFloat(document.getElementById('srNewProdStock')?.value) || 0);
+      const rate = Math.max(0, parseFloat(document.getElementById('srNewProdRate')?.value) || 0);
+      if (!name) {
+        showToast('कृपया प्रोडक्ट का नाम लिखें!', true);
+        return;
+      }
+      if (!Array.isArray(state.oilMaster)) state.oilMaster = [];
+      const dupKey = `${name.toLowerCase()}|${packSize.toLowerCase()}|${rate.toFixed(2)}`;
+      const exists = state.oilMaster.some(m => _oilMasterProductKey(m) === dupKey);
+      if (exists) {
+        showToast('यह प्रोडक्ट (नाम + पैक साइज़ + रेट) पहले से मौजूद है!', true);
+        return;
+      }
+      pushUndoSnapshot();
+      const ps = typeof splitPackSize === 'function' ? splitPackSize({ packSize }) : { val: '', unit: '' };
+      state.oilMaster.push({
+        id: 'om' + Date.now() + Math.floor(Math.random() * 1000),
+        name,
+        packSize,
+        packValue: ps.val,
+        packUnit: ps.unit,
+        stock,
+        shiftOpening: stock,
+        rate
+      });
+      if (typeof oilPruneInactiveProducts === 'function') oilPruneInactiveProducts();
+      persistOnly();
+      closeModal();
+      renderAll();
+      if (typeof refreshOilRegisterDom === 'function') refreshOilRegisterDom();
+      showToast(`✅ "${name}" Stock Register में जुड़ गया!`);
+    }
+
     function openOilMasterFullPage() {
       masterSetupSubTab = 'oil';
       openMasterFullPage();
@@ -7797,7 +7932,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       if (window.showOpenFilePicker) {
         try {
           const [handle] = await window.showOpenFilePicker({
-            types: [{ description: 'Pump Ledger JSON File', accept: { 'application/json': ['.json'] } }]
+            types: [{ description: 'PetroCount JSON File', accept: { 'application/json': ['.json'] } }]
           });
           const file = await handle.getFile();
           const text = await file.text();
@@ -7846,7 +7981,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     function updatePrintStationHeader() {
       const el = document.getElementById('printStationHeader');
       if (!el) return;
-      const pName = state.meta.pumpName || 'Pump Ledger';
+      const pName = state.meta.pumpName || 'PetroCount';
       const dCode = state.meta.dealerCode ? ` | Dealer Code: ${escAttr(state.meta.dealerCode)}` : '';
       const sub = state.meta.stationSub ? ` — ${escAttr(state.meta.stationSub)}` : '';
       const shLabel = viewingFullDay ? 'Full Day Report (24 Hr)' : (state.meta.shift || '');
@@ -8313,7 +8448,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         }));
 
       return {
-        pumpName: state.meta.pumpName || 'Pump Ledger',
+        pumpName: state.meta.pumpName || 'PetroCount',
         dateDMY: formatDateWithDay(targetDate),
         shiftName: curShift,
         isLast,
@@ -9169,7 +9304,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const filteredTotal = Math.round(filtered.reduce((a, e) => a + (e.type === 'adj' ? e.signedAmt : e.amount), 0));
 
       return {
-        pumpName: state.meta.pumpName || 'Pump Ledger',
+        pumpName: state.meta.pumpName || 'PetroCount',
         dateDMY: formatDateDMY(viewingDate || getActiveBusinessDate()),
         shiftName: state.meta.shift || '',
         filterLabel: partyDsmFilter === 'ALL' ? 'All DSM' : (partyDsmFilter === '__ADJ__' ? 'Office / Credit Adj.' : partyDsmFilter),
@@ -12046,7 +12181,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       if (update) {
         const yes = await window.__TAURI__.dialog.ask(
           `New version ${update.version} is available. Download and install now?`,
-          { title: 'Pump Ledger Update', kind: 'info' }
+          { title: 'PetroCount Update', kind: 'info' }
         );
         if (yes) {
           const toast = document.createElement('div');
@@ -12082,7 +12217,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             console.error('Update download/install failed:', installErr);
             const msg = `Update v${update.version} failed to download or install.\n\nDetails: ${installErr && installErr.message ? installErr.message : String(installErr)}`;
             if (window.__TAURI__.dialog && typeof window.__TAURI__.dialog.message === 'function') {
-              await window.__TAURI__.dialog.message(msg, { title: 'Pump Ledger Update Error', kind: 'error' });
+              await window.__TAURI__.dialog.message(msg, { title: 'PetroCount Update Error', kind: 'error' });
             } else if (typeof showToast === 'function') {
               showToast(msg, true);
             }
@@ -12533,7 +12668,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       <div style="max-height:56vh; overflow:auto; border:1px solid #e2e8f0; border-radius:8px;">${tableHtml}</div>`;
 
     window._lastPartyLedgerPrint = () => {
-      const sub = `<div class="sub">${_esc((state.meta && state.meta.pumpName) || 'Pump Ledger')} • ${filter ? ('Statement: ' + filter) : 'All Parties Summary'} • Shifts: ${shifts.length}</div>`;
+      const sub = `<div class="sub">${_esc((state.meta && state.meta.pumpName) || 'PetroCount')} • ${filter ? ('Statement: ' + filter) : 'All Parties Summary'} • Shifts: ${shifts.length}</div>`;
       _printHtml('Party Credit Ledger', sub + tableHtml);
     };
     window._lastPartyLedgerCSV = () => {
@@ -12657,7 +12792,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">${tableHtml}</div>`;
 
     window._lastMonthlyPrint = () => {
-      const sub = `<div class="sub">${_esc((state.meta && state.meta.pumpName) || 'Pump Ledger')} • Month: ${month} • Shifts: ${shifts.length}</div>`;
+      const sub = `<div class="sub">${_esc((state.meta && state.meta.pumpName) || 'PetroCount')} • Month: ${month} • Shifts: ${shifts.length}</div>`;
       _printHtml(`Monthly Report — ${month}`, sub + tableHtml);
     };
     window._lastMonthlyCSV = () => {
@@ -12737,7 +12872,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">${tableHtml}</div>`;
 
     window._lastExpPrint = () => {
-      const sub = `<div class="sub">${_esc((state.meta && state.meta.pumpName) || 'Pump Ledger')} • Month: ${month} • Entries: ${items.length}</div>`;
+      const sub = `<div class="sub">${_esc((state.meta && state.meta.pumpName) || 'PetroCount')} • Month: ${month} • Entries: ${items.length}</div>`;
       _printHtml(`Expense Heads — ${month}`, sub + tableHtml);
     };
 
