@@ -934,7 +934,61 @@
       justify-content: space-between;
       font-weight: 800;
     }
-    .drawer-list { padding: 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
+    /* Scroll lock when side drawer menu is open */
+    html.drawer-open-lock,
+    body.drawer-open-lock {
+      overflow: hidden !important;
+      height: 100vh;
+      touch-action: none;
+    }
+
+    .drawer-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+
+    /* Footer Settings button (Desktop: icon + text, Mobile: icon only) */
+    .drawer-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .drawer-settings-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .drawer-settings-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+    }
+    @media (max-width: 768px) {
+      .drawer-settings-btn .drawer-settings-label {
+        display: none;
+      }
+      .drawer-settings-btn {
+        padding: 6px 8px;
+        font-size: 14px;
+      }
+    }
     .drawer-btn {
       width: 100%;
       text-align: left;
@@ -1604,7 +1658,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
           #oilDsmPanel{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);align-items:center;justify-content:center;z-index:9999;padding:12px;box-sizing:border-box;overscroll-behavior:contain}
           #oilDsmPanel .oil-dsm-card{width:min(980px,96vw);max-width:980px;max-height:85vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#fff;border:1px solid #93c5fd;border-radius:12px;box-shadow:0 20px 55px rgba(15,23,42,.3)}
           #oilDsmPanel .oil-dsm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:linear-gradient(115deg,#0f172a,#1e40af);border-bottom:1px solid #1d4ed8;font-weight:800;color:#fff;position:sticky;top:0;z-index:1}
-          #oilDsmPanel .oil-dsm-table{width:100%;border-collapse:collapse;table-layout:auto}
+          #oilDsmPanel .oil-dsm-table{width:100%;min-width:680px;border-collapse:collapse;table-layout:auto}
           #oilDsmPanel .oil-dsm-table th,#oilDsmPanel .oil-dsm-table td{padding:7px 5px;border-bottom:1px solid #e2e8f0;font-size:11px;text-align:center}
           #oilDsmPanel .oil-dsm-table thead th{background:#0f172a;color:#fff;font-weight:800;white-space:nowrap;position:sticky;top:0;z-index:3}
           #oilDsmPanel .oil-dsm-main-row{position:sticky;top:31px;background:#334155!important;color:#fff!important;box-shadow:0 2px 7px rgba(15,23,42,.16);font-weight:900;z-index:2}
@@ -1772,14 +1826,20 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       <input type="file" id="importFile" accept=".json" style="display:none" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="importJsonBackup(event)" />
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); saveAsNewFile()">💾 Save As</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); window.print()">🖨️ Print Shift Sheet</button>
-      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openMasterFullPage()">⚙️ Master Setup Settings</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openShortcutsGuideModal()">⌨️ Keyboard Shortcuts</button>
     </div>
     <div style="padding:10px 14px; border-top:1px solid #e5e7eb; margin-top:auto; background:#f8fafc;">
-      <div id="drawerPumpName" style="font-size:11.5px; font-weight:800; color:#1e293b; margin-bottom:3px;"></div>
-      <div style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#475569; font-weight:600;">
-        <span style="width:7px; height:7px; border-radius:99px; background:#16a34a; display:inline-block; flex-shrink:0;"></span>
-        <span id="saveStatus">Offline Auto-Save Active</span>
+      <div class="drawer-footer-row">
+        <div style="min-width:0;">
+          <div id="drawerPumpName" style="font-size:11.5px; font-weight:800; color:#1e293b; margin-bottom:3px;"></div>
+          <div style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#475569; font-weight:600;">
+            <span style="width:7px; height:7px; border-radius:99px; background:#16a34a; display:inline-block; flex-shrink:0;"></span>
+            <span id="saveStatus">Offline Auto-Save Active</span>
+          </div>
+        </div>
+        <button type="button" class="drawer-settings-btn" onclick="toggleDrawer(false); openMasterFullPage();" title="Settings">
+          <span>⚙️</span><span class="drawer-settings-label">Settings</span>
+        </button>
       </div>
     </div>
   </div>
@@ -3579,7 +3639,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
           #oilDsmPanel{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);align-items:center;justify-content:center;z-index:9999;padding:12px;box-sizing:border-box;overscroll-behavior:contain}
           #oilDsmPanel .oil-dsm-card{width:min(980px,96vw);max-width:980px;max-height:85vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#fff;border:1px solid #93c5fd;border-radius:12px;box-shadow:0 20px 55px rgba(15,23,42,.3)}
           #oilDsmPanel .oil-dsm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:linear-gradient(115deg,#0f172a,#1e40af);border-bottom:1px solid #1d4ed8;font-weight:800;color:#fff;position:sticky;top:0;z-index:1}
-          #oilDsmPanel .oil-dsm-table{width:100%;border-collapse:collapse;table-layout:auto}
+          #oilDsmPanel .oil-dsm-table{width:100%;min-width:680px;border-collapse:collapse;table-layout:auto}
           #oilDsmPanel .oil-dsm-table th,#oilDsmPanel .oil-dsm-table td{padding:7px 5px;border-bottom:1px solid #e2e8f0;font-size:11px;text-align:center}
           #oilDsmPanel .oil-dsm-table thead th{background:#0f172a;color:#fff;font-weight:800;white-space:nowrap;position:sticky;top:0;z-index:3}
           #oilDsmPanel .oil-dsm-main-row{position:sticky;top:31px;background:#334155!important;color:#fff!important;box-shadow:0 2px 7px rgba(15,23,42,.16);font-weight:900;z-index:2}
@@ -4082,7 +4142,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const title=`${row.name} (₹ ${fmtINR(row.rate)}) — DSM Breakdown`;
       const mainStockRow=`<tr class="oil-dsm-main-row"><td></td><td colspan="2">Available Stock</td><td id="oilDsmMainOpen">${fmtQty(row.opening)}</td><td id="oilDsmMainClose">${fmtQty(row.closing)}</td><td id="oilDsmMainQty">${fmtQty(row.sales)}</td><td id="oilDsmMainRate">₹ ${fmtINR(row.rate)}</td><td id="oilDsmMainAmt">₹ ${fmtINR(row.amount)}</td></tr>`;
       panel.innerHTML=`<div class="oil-dsm-card"><div class="oil-dsm-head"><span>${escAttr(title)}</span><button type="button" class="oil-dsm-close-x" aria-label="Close" onclick="cancelOilDsmPanel()">×</button></div>
-        <div style="padding:10px;overflow-x:auto;overscroll-behavior:contain;"><table class="oil-dsm-table" style="overscroll-behavior:contain;"><thead><tr><th>S.N.</th><th>Point</th><th>DSM Name</th><th>Open</th><th>Close</th><th>Qty Sold</th><th>Rate (₹)</th><th>Amount (₹)</th></tr></thead><tbody>${mainStockRow}${body||'<tr><td colspan="8">No active Points</td></tr>'}</tbody><tfoot><tr class="oil-dsm-total-row"><td colspan="3" style="text-align:left;">TOTAL</td><td id="oilDsmOpenTotal">0</td><td id="oilDsmCloseTotal">0</td><td id="oilDsmQtyTotal">0</td><td></td><td id="oilDsmAmtTotal">₹ 0.00</td></tr></tfoot></table>
+        <div style="padding:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;"><table class="oil-dsm-table" style="overscroll-behavior:contain;"><thead><tr><th>S.N.</th><th>Point</th><th>DSM Name</th><th>Open</th><th>Close</th><th>Qty Sold</th><th>Rate (₹)</th><th>Amount (₹)</th></tr></thead><tbody>${mainStockRow}${body||'<tr><td colspan="8">No active Points</td></tr>'}</tbody><tfoot><tr class="oil-dsm-total-row"><td colspan="3" style="text-align:left;">TOTAL</td><td id="oilDsmOpenTotal">0</td><td id="oilDsmCloseTotal">0</td><td id="oilDsmQtyTotal">0</td><td></td><td id="oilDsmAmtTotal">₹ 0.00</td></tr></tfoot></table>
         <div id="oilDsmStatus" class="pending"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:9px;"><button type="button" class="btn btn-sm btn-light" onclick="cancelOilDsmPanel()">Cancel</button><button type="button" class="btn btn-sm btn-primary" onclick="saveCloseOilDsmPanel()">Save &amp; Close</button></div></div></div>`;
       if (!window._oilDsmScrollLockActive) { window._oilDsmScrollRestore=[document.documentElement,document.body].map(el=>({el,overflow:el.style.getPropertyValue('overflow'),overflowPriority:el.style.getPropertyPriority('overflow'),overscroll:el.style.getPropertyValue('overscroll-behavior'),overscrollPriority:el.style.getPropertyPriority('overscroll-behavior')})); window._oilDsmScrollLockActive=true; }
@@ -6445,6 +6505,8 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     function toggleDrawer(open) {
       document.getElementById('drawerMenu').classList.toggle('show', open);
       document.getElementById('drawerOverlay').classList.toggle('show', open);
+      document.documentElement.classList.toggle('drawer-open-lock', open);
+      document.body.classList.toggle('drawer-open-lock', open);
     }
     function closeModal() {
       addMpdFromDsmReportFlag = false;
