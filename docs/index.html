@@ -1,145 +1,381 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PetroCount — Petrol Pump Daily Sales &amp; DSM Software</title>
   <style>
     :root {
-      --bg: #070d1a;
-      --surface: #0f172a;
-      --card: #131c31;
-      --border: #1e293b;
+      --bg: #070b1a;
+      --surface: rgba(17, 25, 48, 0.78);
+      --card: rgba(20, 30, 58, 0.82);
+      --border: rgba(165, 180, 252, 0.22);
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
+      --muted: #cbd5e1;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --cyan: #06b6d4;
       --green: #10b981;
+      --pink: #ec4899;
+      --amber: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    body { background: radial-gradient(circle at top, #111c36 0%, var(--bg) 55%); color: var(--text); line-height: 1.6; }
-    .wrap { max-width: 1060px; margin: 0 auto; padding: 24px 18px 64px; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(139, 92, 246, 0.35), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(6, 182, 212, 0.32), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(236, 72, 153, 0.22), transparent 45%),
+        linear-gradient(135deg, #070b1a 0%, #0f1730 48%, #101b38 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Animated Colorful Floating Orbs */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.42;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 380px; height: 380px; background: #8b5cf6; top: -100px; left: -90px; }
+    .orb-2 { width: 360px; height: 360px; background: #06b6d4; top: 15%; right: -100px; animation-delay: 2s; }
+    .orb-3 { width: 320px; height: 320px; background: #ec4899; bottom: -80px; left: 25%; animation-delay: 4s; }
+    .orb-4 { width: 260px; height: 260px; background: #10b981; bottom: 18%; right: 18%; animation-delay: 3s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 35px) scale(1.15); }
+    }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 18px 86px; }
+
+    /* Header */
     header {
       display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px;
+      padding: 14px 20px;
+      background: rgba(15, 23, 48, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      flex-wrap: wrap; gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      animation: slideDown 0.7s ease-out both;
     }
-    .brand { font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; gap: 9px; letter-spacing: -0.2px; }
+    .brand {
+      font-size: 1.28rem; font-weight: 800;
+      display: flex; align-items: center; gap: 10px;
+      letter-spacing: -0.2px;
+    }
+    .brand-icon {
+      display: inline-flex; width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+      align-items: center; justify-content: center; font-size: 1.2rem;
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.45);
+    }
     .badge {
-      background: rgba(16, 185, 129, 0.14); color: var(--green);
-      border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 12px;
-      border-radius: 999px; font-size: 0.8rem; font-weight: 700;
-    }
-    .hero { text-align: center; padding: 48px 10px 34px; }
-    .hero-tag {
-      display: inline-block; background: rgba(37, 99, 235, 0.16); color: #93c5fd;
-      border: 1px solid rgba(37, 99, 235, 0.35); padding: 4px 12px; border-radius: 999px;
-      font-size: 0.8rem; font-weight: 600; margin-bottom: 16px;
-    }
-    .hero h1 { font-size: clamp(1.9rem, 4.4vw, 2.85rem); line-height: 1.22; margin-bottom: 14px; font-weight: 800; }
-    .hero p { color: var(--muted); max-width: 660px; margin: 0 auto 28px; font-size: 1.04rem; }
-    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
-    .btn-primary {
-      background: var(--accent); color: #fff; text-decoration: none;
-      padding: 14px 28px; border-radius: 10px; font-weight: 700; font-size: 1.03rem;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      padding: 6px 14px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700;
       display: inline-flex; align-items: center; gap: 8px;
-      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35); transition: background 0.2s, transform 0.15s;
     }
-    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
-    .btn-secondary {
-      background: var(--card); color: var(--text); text-decoration: none;
-      border: 1px solid var(--border); padding: 14px 22px; border-radius: 10px; font-weight: 600;
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #34d399;
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.8);
+      animation: pulseDot 1.8s infinite;
     }
-    .btn-secondary:hover { background: #1a2642; }
-    .meta-note { margin-top: 14px; font-size: 0.86rem; color: var(--muted); }
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.8); }
+      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
 
-    /* Live App UI Preview Cards */
-    .preview-sec { margin-top: 42px; }
-    .sec-heading { text-align: center; font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
-    .sec-sub { text-align: center; color: var(--muted); font-size: 0.92rem; margin-bottom: 22px; }
-    .shots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
-    .shot-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; display: flex; flex-direction: column;
+    /* Hero */
+    .hero { text-align: center; padding: 56px 10px 36px; animation: fadeUp 0.8s ease-out both; }
+    .hero-tag {
+      display: inline-block;
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.24), rgba(236, 72, 153, 0.24));
+      color: #e0e7ff;
+      border: 1px solid rgba(165, 180, 252, 0.45);
+      padding: 6px 16px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 700; margin-bottom: 18px;
+      letter-spacing: 0.2px;
     }
-    .mock-win { background: #f3f4f6; color: #111827; font-size: 11px; padding-bottom: 10px; }
+    .hero h1 {
+      font-size: clamp(2rem, 4.7vw, 3.1rem);
+      line-height: 1.18; margin-bottom: 16px; font-weight: 800;
+      background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 32%, #c4b5fd 65%, #f9a8d4 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero p {
+      color: var(--muted); max-width: 670px; margin: 0 auto 30px; font-size: 1.05rem;
+    }
+    .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ec4899 100%);
+      background-size: 200% 200%;
+      color: #fff; text-decoration: none;
+      padding: 15px 32px; border-radius: 13px; font-weight: 700; font-size: 1.04rem;
+      display: inline-flex; align-items: center; gap: 9px;
+      box-shadow: 0 12px 30px rgba(124, 58, 237, 0.45);
+      transition: transform 0.2s, box-shadow 0.2s, background-position 0.4s;
+      animation: btnGlow 3s ease-in-out infinite;
+    }
+    .btn-primary:hover {
+      background-position: right center;
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 16px 36px rgba(236, 72, 153, 0.5);
+    }
+    @keyframes btnGlow {
+      0%, 100% { box-shadow: 0 10px 28px rgba(59, 130, 246, 0.45); }
+      50% { box-shadow: 0 14px 36px rgba(236, 72, 153, 0.5); }
+    }
+    .btn-secondary {
+      background: rgba(30, 41, 75, 0.8); color: var(--text); text-decoration: none;
+      border: 1px solid rgba(165, 180, 252, 0.35); padding: 15px 24px; border-radius: 13px;
+      font-weight: 600; transition: transform 0.2s, background 0.2s, border-color 0.2s;
+    }
+    .btn-secondary:hover {
+      background: rgba(51, 65, 112, 0.9);
+      border-color: #7dd3fc; transform: translateY(-2px);
+    }
+    .meta-note { margin-top: 16px; font-size: 0.88rem; color: #a5b4fc; font-weight: 500; }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px; margin-top: 28px;
+    }
+    .stat-pill {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 14px; text-align: center; backdrop-filter: blur(10px);
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .stat-pill:hover { transform: translateY(-4px); }
+    .stat-pill:nth-child(1) { border-top: 3px solid #38bdf8; }
+    .stat-pill:nth-child(2) { border-top: 3px solid #a78bfa; }
+    .stat-pill:nth-child(3) { border-top: 3px solid #34d399; }
+    .stat-pill:nth-child(4) { border-top: 3px solid #f472b6; }
+    .stat-pill strong { display: block; font-size: 1.25rem; font-weight: 800; color: #fff; }
+    .stat-pill span { font-size: 0.82rem; color: var(--muted); }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Preview Screens */
+    .preview-sec { margin-top: 48px; }
+    .sec-heading {
+      text-align: center; font-size: 1.5rem; font-weight: 800; margin-bottom: 6px;
+      background: linear-gradient(90deg, #7dd3fc, #c4b5fd, #f9a8d4);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .sec-sub { text-align: center; color: var(--muted); font-size: 0.94rem; margin-bottom: 24px; }
+    .shots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .shot-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+      overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .shot-card:hover {
+      transform: translateY(-6px);
+      border-color: #38bdf8;
+      box-shadow: 0 20px 40px rgba(56, 189, 248, 0.22);
+    }
+    .mock-win { background: #f8fafc; color: #0f172a; font-size: 11px; padding-bottom: 10px; }
     .mock-titlebar {
-      background: #0f172a; color: #fff; padding: 6px 10px; font-size: 10.5px;
+      background: linear-gradient(90deg, #1e1b4b, #1d4ed8);
+      color: #fff; padding: 7px 10px; font-size: 10.5px;
       display: flex; justify-content: space-between; align-items: center; font-weight: 700;
     }
     .mock-pill {
-      background: #1e293b; border: 1px solid #334155; padding: 2px 7px; border-radius: 4px;
-      font-size: 9.5px; color: #86efac;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 2px 7px; border-radius: 4px; font-size: 9.5px; color: #a7f3d0;
     }
-    .mock-cards {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 8px 8px 4px;
-    }
-    .mock-stat {
-      background: #fff; border: 1px solid #d1d5db; border-radius: 5px; padding: 5px 6px;
-    }
-    .mock-stat.blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
-    .mock-stat.green { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
-    .mock-stat small { display: block; font-size: 8.5px; color: #6b7280; font-weight: 700; }
+    .mock-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 8px 8px 4px; }
+    .mock-stat { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 6px; }
+    .mock-stat.blue { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .mock-stat.green { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+    .mock-stat small { display: block; font-size: 8.5px; color: #64748b; font-weight: 700; }
     .mock-stat strong { font-size: 11px; font-weight: 800; }
     .mock-tbl-wrap { padding: 6px 8px 0; }
     .mock-tbl-title {
-      background: #fff; border: 1px solid #d1d5db; border-bottom: none;
-      border-radius: 6px 6px 0 0; padding: 5px 8px; font-weight: 800; color: #1e3a8a; font-size: 10.5px;
+      background: #fff; border: 1px solid #cbd5e1; border-bottom: none;
+      border-radius: 6px 6px 0 0; padding: 5px 8px; font-weight: 800; color: #3730a3; font-size: 10.5px;
     }
-    table.mock-tbl { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #d1d5db; font-size: 9.5px; }
+    table.mock-tbl { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #cbd5e1; font-size: 9.5px; }
     table.mock-tbl th { background: #0f172a; color: #fff; padding: 4px 5px; text-align: left; }
-    table.mock-tbl td { padding: 4px 5px; border-bottom: 1px solid #e5e7eb; font-weight: 600; }
-    table.mock-tbl tfoot td { background: #f1f5f9; font-weight: 800; border-top: 1.5px solid #cbd5e1; }
+    table.mock-tbl td { padding: 4px 5px; border-bottom: 1px solid #e2e8f0; font-weight: 600; }
+    table.mock-tbl tfoot td { background: #eef2ff; font-weight: 800; border-top: 1.5px solid #c7d2fe; }
     .tag-g { background: #dcfce7; color: #15803d; padding: 1px 5px; border-radius: 3px; font-size: 8.5px; font-weight: 700; }
     .tag-r { background: #fee2e2; color: #b91c1c; padding: 1px 5px; border-radius: 3px; font-size: 8.5px; font-weight: 700; }
-    .shot-cap { padding: 12px 14px; font-size: 0.9rem; font-weight: 700; color: #e2e8f0; border-top: 1px solid var(--border); }
+    .shot-cap { padding: 13px 14px; font-size: 0.9rem; font-weight: 700; color: #f1f5f9; border-top: 1px solid var(--border); }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 38px; }
+    /* Feature Cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 42px; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 22px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .card h3 { font-size: 1.03rem; margin-bottom: 7px; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3); }
+    .card-1 { border-left: 4px solid #38bdf8; }
+    .card-2 { border-left: 4px solid #a78bfa; }
+    .card-3 { border-left: 4px solid #34d399; }
+    .card-4 { border-left: 4px solid #f472b6; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 8px; color: #fff; }
     .card p { font-size: 0.9rem; color: var(--muted); }
+
+    /* Install Box */
     .install-box {
-      margin-top: 38px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 24px;
+      margin-top: 40px;
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.72), rgba(15, 23, 48, 0.85));
+      border: 1px solid rgba(165, 180, 252, 0.3);
+      border-radius: 16px; padding: 26px;
+      backdrop-filter: blur(10px);
     }
-    .install-box h2 { font-size: 1.15rem; margin-bottom: 12px; }
-    .install-box ol { padding-left: 20px; color: var(--muted); font-size: 0.94rem; }
+    .install-box h2 { font-size: 1.2rem; margin-bottom: 12px; color: #fff; }
+    .install-box ol { padding-left: 20px; color: var(--muted); font-size: 0.95rem; }
     .install-box li { margin-bottom: 8px; }
-    code { background: #1e293b; color: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 0.86rem; }
+    code {
+      background: rgba(15, 23, 42, 0.9); color: #7dd3fc;
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      padding: 2px 7px; border-radius: 5px; font-size: 0.86rem;
+    }
+
     footer {
-      margin-top: 48px; text-align: center; color: var(--muted); font-size: 0.85rem;
+      margin-top: 52px; text-align: center; color: var(--muted); font-size: 0.86rem;
       border-top: 1px solid var(--border); padding-top: 22px;
+    }
+    footer a { color: #7dd3fc; text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
+
+    /* Floating Creator Photo Badge */
+    .creator-badge {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px 6px 6px;
+      background: rgba(15, 23, 48, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(167, 139, 250, 0.55);
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+      animation: fadeUp 0.9s ease-out 0.35s both;
+    }
+    .creator-badge:hover { transform: translateY(-4px) scale(1.04); border-color: #ec4899; }
+    .creator-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #38bdf8;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .creator-info { line-height: 1.2; }
+    .creator-info small { display: block; font-size: 0.68rem; color: #7dd3fc; font-weight: 600; }
+    .creator-info strong { font-size: 0.84rem; font-weight: 700; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      .creator-info { display: none; }
+      .creator-badge { padding: 5px; right: 12px; bottom: 12px; }
+      .creator-avatar { width: 48px; height: 48px; }
     }
   </style>
 </head>
 <body>
+  <div class="bg-glow">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
   <div class="wrap">
     <header>
-      <div class="brand">⛽ PetroCount</div>
-      <span class="badge">v2.2.4 • Windows 10 / 11 • Free &amp; Offline</span>
+      <div class="brand">
+        <span class="brand-icon">⛽</span>
+        PetroCount
+      </div>
+      <span id="version-badge" class="badge"><span class="live-dot"></span> v2.2.4 • Windows 10 / 11 • Free &amp; Offline</span>
     </header>
 
     <section class="hero">
-      <span class="hero-tag">भारत के पेट्रोल पंप डीलर्स और स्टाफ के लिए</span>
-      <h1>पेट्रोल पंप डेली सेल्स, DSM हिसाब और उधारी खाता — अब डेस्कटॉप पर</h1>
-      <p>MS, Speed, HSD नोज़ल रीडिंग, Oil बिक्री, DSM वाइज कैश सेटलमेंट, रियल-टाइम कैलेंडर और पार्टी उधारी—सब कुछ एक हल्के, तेज़ और 100% ऑफलाइन सॉफ्टवेयर में।</p>
+      <span class="hero-tag">Built for Petrol Pump Dealers &amp; Staff</span>
+      <h1>Petrol Pump Daily Sales, DSM Accounts &amp; Credit Ledger — On Your Desktop</h1>
+      <p>Track MS, Speed, and HSD nozzle readings, oil sales, DSM-wise cash settlements, Paytm reports, real-time calendar history, and party credit accounts — all in one fast, lightweight, offline Windows app.</p>
       <div class="cta-row">
-        <a class="btn-primary" href="https://github.com/hariomdhangar0708-del/PetroCount/releases/latest">
+        <a id="download-btn" class="btn-primary" href="https://github.com/hariomdhangar0708-del/PetroCount/releases/download/v2.2.4/PetroCount_2.2.4_x64-setup.exe">
           ⬇ Download for Windows (.exe)
         </a>
         <a class="btn-secondary" href="https://github.com/hariomdhangar0708-del/PetroCount/releases">
           View All Releases
         </a>
       </div>
-      <div class="meta-note">64-bit Windows • सिर्फ़ ~3 MB • बिल्ट-इन ऑटो-अपडेट सपोर्ट</div>
+      <div class="meta-note">64-bit Windows • Lightweight ~3 MB Setup • Built-in Auto-Update Support</div>
     </section>
 
-    <section class="preview-sec">
-      <h2 class="sec-heading">सॉफ्टवेयर प्रीव्यू (App Screens)</h2>
-      <p class="sec-sub">डाउनलोड करने से पहले देखें कि यह सॉफ्टवेयर अंदर से कैसा दिखता है:</p>
+    <div class="stats-strip reveal">
+      <div class="stat-pill"><strong>100% Offline</strong><span>Works without internet</span></div>
+      <div class="stat-pill"><strong>~3 MB</strong><span>Fast &amp; lightweight setup</span></div>
+      <div class="stat-pill"><strong>Auto-Update</strong><span>One-click future updates</span></div>
+      <div class="stat-pill"><strong id="stat-version">v2.2.4</strong><span>Latest Windows release</span></div>
+    </div>
+
+    <section class="preview-sec reveal">
+      <h2 class="sec-heading">Software Preview (App Screens)</h2>
+      <p class="sec-sub">Take a quick look at what PetroCount looks like inside:</p>
       <div class="shots-grid">
-        <!-- Screen 1: Daily Sales Sheet -->
+        <!-- Screen 1 -->
         <div class="shot-card">
           <div class="mock-win">
             <div class="mock-titlebar">
@@ -163,10 +399,10 @@
               </table>
             </div>
           </div>
-          <div class="shot-cap">1. Daily Sales Sheet — MS, Speed, HSD और Oil रीडिंग</div>
+          <div class="shot-cap">1. Daily Sales Sheet — MS, Speed, HSD &amp; Oil Readings</div>
         </div>
 
-        <!-- Screen 2: DSM Wise Report -->
+        <!-- Screen 2 -->
         <div class="shot-card">
           <div class="mock-win">
             <div class="mock-titlebar">
@@ -189,8 +425,127 @@
                 <tfoot>
                   <tr>
                     <td>Total</td>
-                    <td><span class="tag-g">पार्टी जमा +₹ 1,000</span></td>
-                    <td><span class="tag-r">कुल क्रेडिट ₹ 37,000</span></td>
+                    <td><span class="tag-g">Deposit +₹ 1,000</span></td>
+                    <td><span class="tag-r">Credit ₹ 37,000</span></td>
                     <td>₹ 1,23,075</td>
                   </tr>
                 </tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="shot-cap">2. DSM Wise Report — Net Cash &amp; Credit per Staff</div>
+        </div>
+
+        <!-- Screen 3 -->
+        <div class="shot-card">
+          <div class="mock-win">
+            <div class="mock-titlebar">
+              <span>📒 Party Deposit &amp; Credit</span>
+              <span class="mock-pill">Offline Saved</span>
+            </div>
+            <div class="mock-cards">
+              <div class="mock-stat green"><small>CASH DEPOSIT</small><strong>₹ 1,000</strong></div>
+              <div class="mock-stat"><small>CREDIT</small><strong>₹ 37,000</strong></div>
+              <div class="mock-stat blue"><small>TOTAL PARTY</small><strong>₹ 38,000</strong></div>
+            </div>
+            <div class="mock-tbl-wrap">
+              <div class="mock-tbl-title">📒 Party Deposit &amp; Credit Ledger</div>
+              <table class="mock-tbl">
+                <thead><tr><th>Party Name</th><th>Mode</th><th>Amount</th><th>Remark</th></tr></thead>
+                <tbody>
+                  <tr><td>Sharma Transport</td><td>Cash (Deposit)</td><td>₹ 1,000</td><td>Old Balance</td></tr>
+                  <tr><td>Patel Construction</td><td>Credit</td><td>₹ 37,000</td><td>Diesel Slip</td></tr>
+                </tbody>
+                <tfoot><tr><td colspan="2">Total Party Entries</td><td colspan="2">₹ 38,000.00</td></tr></tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="shot-cap">3. Party Ledger — Deposits, Credit &amp; UPI Tracking</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid reveal">
+      <div class="card card-1">
+        <h3>📊 Daily Sales Sheet</h3>
+        <p>Instant automatic calculation for MS, Speed, HSD, and oil sales using opening, closing, testing, and daily rates.</p>
+      </div>
+      <div class="card card-2">
+        <h3>👷 DSM Wise Settlement</h3>
+        <p>Complete net cash report for every salesman including credit slips and custom + Add / - Minus adjustments.</p>
+      </div>
+      <div class="card card-3">
+        <h3>📅 Calendar &amp; Backup</h3>
+        <p>Date-wise shift history, easy JSON backup/restore, and one-click printable shift sheets.</p>
+      </div>
+      <div class="card card-4">
+        <h3>🔄 Auto-Update Ready</h3>
+        <p>Runs fully offline every day, and checks for newer releases automatically when connected to the internet.</p>
+      </div>
+    </section>
+
+    <section class="install-box reveal">
+      <h2>How to Install on Windows</h2>
+      <ol>
+        <li>Click the <strong>Download for Windows (.exe)</strong> button above — the latest setup file starts downloading directly.</li>
+        <li>Double-click the downloaded <code id="setup-filename">PetroCount_2.2.4_x64-setup.exe</code> installer file.</li>
+        <li>If Windows shows <em>"Windows protected your PC"</em> on first run, click <strong>More info → Run anyway</strong>.</li>
+      </ol>
+    </section>
+
+    <footer>
+      Developed by Hariom Dhangar • <a href="https://github.com/hariomdhangar0708-del/PetroCount" target="_blank" rel="noopener">GitHub Repository</a>
+    </footer>
+  </div>
+
+  <!-- Floating Side Corner Creator Photo Badge -->
+  <a class="creator-badge" href="https://github.com/hariomdhangar0708-del/PetroCount" target="_blank" rel="noopener">
+    <img class="creator-avatar" src="hariom.jpg" alt="Hariom Dhangar"
+         onerror="this.outerHTML='<div class=&quot;creator-avatar&quot;>HD</div>';" />
+    <div class="creator-info">
+      <small>Developed by</small>
+      <strong>Hariom Dhangar</strong>
+    </div>
+  </a>
+
+  <script>
+    // Scroll reveal animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    // Automatically attach the latest published .exe direct download link
+    (function () {
+      const btn = document.getElementById('download-btn');
+      const badge = document.getElementById('version-badge');
+      const statVersion = document.getElementById('stat-version');
+      const fileLabel = document.getElementById('setup-filename');
+
+      fetch('https://api.github.com/repos/hariomdhangar0708-del/PetroCount/releases/latest')
+        .then((res) => res.json())
+        .then((data) => {
+          if (!data || !Array.isArray(data.assets)) return;
+          const exeAsset = data.assets.find((a) => a.name && a.name.toLowerCase().endsWith('.exe'));
+          if (exeAsset && exeAsset.browser_download_url) {
+            btn.href = exeAsset.browser_download_url;
+            if (fileLabel) fileLabel.textContent = exeAsset.name;
+          }
+          if (data.tag_name) {
+            if (badge) {
+              badge.innerHTML = `<span class="live-dot"></span> ${data.tag_name} • Windows 10 / 11 • Free & Offline`;
+            }
+            if (statVersion) statVersion.textContent = data.tag_name;
+          }
+        })
+        .catch(() => {
+          // Falls back to the v2.2.4 direct download link if the API is unreachable
+        });
+    })();
+  </script>
+</body>
+</html>
