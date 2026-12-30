@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paytm Report</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning-bg: #fffbeb;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-title h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: #f8fafc; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Drop Zone */
+    .drop-zone {
+      background: var(--surface);
+      border: 2px dashed #94a3b8;
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .drop-zone.dragover {
+      border-color: var(--accent);
+      background: #f0f9ff;
+      transform: scale(1.005);
+    }
+
+    .drop-zone h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--primary);
+    }
+
+    .drop-zone p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .file-info {
+      display: none;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    .error-banner {
+      display: none;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 9999;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-group label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+    }
+
+    .filter-group input[type="datetime-local"],
+    .filter-group input[type="text"] {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .summary-card .label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .summary-card .value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .summary-card .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Table Wrapper */
+    .report-card {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .print-header {
+      display: none;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 8px;
+    }
+
+    .print-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .print-header .meta {
+      font-size: 12px;
+      color: #334155;
+      margin-top: 2px;
+    }
+
+    .table-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .table-strip strong { color: var(--primary); }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    thead th {
+      background: #0f172a;
+      color: #fff;
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .th-sort {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .th-select {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 3px 5px;
+      font-size: 11px;
+      font-weight: 500;
+      border-radius: 4px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      max-width: 180px;
+    }
+
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tbody tr:hover { background: #f0f9ff; }
+
+    .summary-row td {
+      background: #e0f2fe !important;
+      font-weight: 700;
+      color: #0c4a6e;
+    }
+
+    .grand-total-row td {
+      background: #f1f5f9 !important;
+      font-weight: 800;
+      color: #0f172a;
+      border-top: 2px solid #0f172a;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
+
+    .udf2-input {
+      width: 100%;
+      min-width: 140px;
+      border: none;
+      border-bottom: 1px dotted #64748b;
+      background: transparent;
+      font-size: 13px;
+      color: #0f172a;
+      padding: 2px 4px;
+      outline: none;
+    }
+
+    .udf2-input:focus {
+      border-bottom: 1.5px solid var(--accent);
+      background: #f8fafc;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-success { background: #dcfce7; color: #166534; }
+    .status-other { background: #fee2e2; color: #991b1b; }
+
+    .note-box {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .note-box input {
+      flex: 1;
+      border: none;
+      border-bottom: 1px dotted #64748b;
+      padding: 4px 6px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #fff; padding: 0; font-size: 11px; }
+      .container { max-width: 100%; }
+      .app-header, .drop-zone, .filter-bar, .summary-grid, .table-strip, .error-banner, .toast, .th-select, .no-print {
+        display: none !important;
+      }
+      .report-card {
+        display: block !important;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      .print-header { display: block !important; }
+      thead th {
+        background: #e2e8f0 !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      th, td {
+        border: 1px solid #334155 !important;
+        padding: 5px 6px !important;
+        font-size: 11px !important;
+      }
+      .summary-row td {
+        background: #f1f5f9 !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .status-pill {
+        background: none !important;
+        color: #000 !important;
+        padding: 0 !important;
+      }
+      .udf2-input {
+        border-bottom: 1px dotted #000 !important;
+        font-size: 11px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="app-title">
+        <h1>Paytm Report</h1>
+        <span class="badge">Offline Ready</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-secondary" id="btnPrint" disabled>Print A4</button>
+        <button class="btn btn-success" id="btnExport" disabled>Export Excel / CSV</button>
+      </div>
+    </header>
+
+    <div class="error-banner" id="errorBanner"></div>
+
+    <div class="drop-zone" id="dropZone">
+      <h2>Drag &amp; Drop Paytm CSV / Excel File Here</h2>
+      <p>Supports .csv, .xlsx, and .xls files (processed locally, zero upload)</p>
+      <button type="button" class="btn btn-primary" id="btnSelectFile">Select File</button>
+      <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" style="display:none" />
+      <div class="file-info" id="fileInfo"></div>
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <div class="filter-group">
+        <label for="fromDateTime">From Date &amp; Time</label>
+        <input type="datetime-local" id="fromDateTime" step="1" />
+      </div>
+      <div class="filter-group">
+        <label for="toDateTime">To Date &amp; Time</label>
+        <input type="datetime-local" id="toDateTime" step="1" />
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnApplyFilter">Apply Filter</button>
+      <button class="btn btn-secondary btn-sm" id="btnResetAll">Reset All</button>
+    </div>
+
+    <div class="summary-grid" id="summaryGrid">
+      <div class="summary-card">
+        <div class="label">Total Transactions (Filtered)</div>
+        <div class="value" id="cardTotalCount">0</div>
+        <div class="sub" id="cardPosCount">0 POS IDs</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">₹1 – ₹1,499 Total</div>
+        <div class="value" id="cardLowTotal">₹0.00</div>
+        <div class="sub" id="cardLowCount">0 txns</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">₹1,500+ Total</div>
+        <div class="value" id="cardHighTotal">₹0.00</div>
+        <div class="sub" id="cardHighCount">0 txns</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Grand Total</div>
+        <div class="value" id="cardGrandTotal">₹0.00</div>
+        <div class="sub" id="cardDateRange">-</div>
+      </div>
+    </div>
+
+    <section class="report-card" id="reportCard">
+      <div class="print-header">
+        <h2>Paytm Report</h2>
+        <div class="meta" id="printMeta"></div>
+      </div>
+
+      <div class="table-strip">
+        <div id="stripInfo">Showing <strong>0</strong> rows</div>
+        <button class="btn btn-secondary btn-sm" id="btnClearColFilters">Clear Filters</button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th class="center" style="width:44px">#</th>
+              <th class="th-sort" id="thSortDate" title="Click to toggle chronological order">
+                Transaction_Date <span id="sortIndicator">▲</span>
+              </th>
+              <th>Updated_Date</th>
+              <th>
+                Status
+                <select class="th-select" id="filterStatus"></select>
+              </th>
+              <th class="num">
+                Amount
+                <select class="th-select" id="filterAmount"></select>
+              </th>
+              <th>
+                POS_ID
+                <select class="th-select" id="filterPosId"></select>
+              </th>
+              <th>
+                UDF2
+                <select class="th-select" id="filterUdf2"></select>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="reportBody"></tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        <strong>Com -</strong>
+        <input type="text" id="comNote" placeholder="Optional note for printed report..." />
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      allRows: [],
+      fileName: "",
+      sortDir: "asc",
+      fromTs: null,
+      toTs: null,
+      filters: {
+        status: "SUCCESS",
+        amount: "ALL",
+        posId: "ALL",
+        udf2: "ALL"
+      },
+      minTs: null,
+      maxTs: null,
+      udf2Edits: {}
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function showError(msg) {
+      const el = $("errorBanner");
+      el.textContent = "Error: " + msg;
+      el.style.display = "block";
+    }
+
+    function clearError() {
+      const el = $("errorBanner");
+      el.textContent = "";
+      el.style.display = "none";
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function cleanValue(val) {
+      if (val === null || val === undefined) return "";
+      let s = String(val).replace(/\uFEFF/g, "").trim();
+      let prev;
+      do {
+        prev = s;
+        if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+          s = s.slice(1, -1).trim();
+        }
+      } while (s !== prev && s.length >= 2);
+      if (s === "nan" || s === "NaN" || s === "None" || s === "null" || s === "NULL") return "";
+      return s;
+    }
+
+    function normalizeHeader(h) {
+      return cleanValue(h).toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function parseAmount(val) {
+      const s = cleanValue(val).replace(/,/g, "").replace(/₹/g, "").trim();
+      const n = parseFloat(s);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      return "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function parseLocalTimestamp(str) {
+      const s = cleanValue(str);
+      if (!s) return null;
+      // Match YYYY-MM-DD HH:mm:ss or YYYY/MM/DD HH:mm:ss
+      let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+      if (m) {
+        return new Date(
+          Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+          Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)
+        ).getTime();
+      }
+      // Match DD-MM-YYYY HH:mm:ss or DD/MM/YYYY HH:mm:ss
+      m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+      if (m) {
+        return new Date(
+          Number(m[3]), Number(m[2]) - 1, Number(m[1]),
+          Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)
+        ).getTime();
+      }
+      const d = new Date(s);
+      return Number.isFinite(d.getTime()) ? d.getTime() : null;
+    }
+
+    function toDateTimeLocal(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function formatDisplayDate(ts, fallback) {
+      if (!ts) return fallback || "";
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    // Pure JS RFC-4180 CSV parser (100% offline)
+    function parseCSV(text) {
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field);
+            field = "";
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows.filter(r => r.some(cell => String(cell).trim() !== ""));
+    }
+
+    function findColumnIndex(headers, candidates) {
+      const norm = headers.map(normalizeHeader);
+      for (const c of candidates) {
+        const idx = norm.indexOf(c);
+        if (idx !== -1) return idx;
+      }
+      return -1;
+    }
+
+    function processRawRows(rawRows, fileName) {
+      if (!rawRows || rawRows.length < 2) {
+        throw new Error("The selected file appears to be empty or has no data rows.");
+      }
+
+      // Scan up to 20 rows for header row
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(20, rawRows.length); i++) {
+        const norm = rawRows[i].map(normalizeHeader);
+        const hasDate = norm.some(h => h === "transactiondate" || h === "txndate" || h === "date");
+        const hasAmount = norm.some(h => h === "amount" || h === "txnamount" || h === "transactionamount");
+        if (hasDate && hasAmount) {
+          headerIdx = i;
+          break;
+        }
+      }
+      if (headerIdx === -1) {
+        throw new Error("Could not find required headers (Transaction_Date and Amount) in the first 20 rows.");
+      }
+
+      const headers = rawRows[headerIdx];
+      const idxTxnDate = findColumnIndex(headers, ["transactiondate", "txndate", "date"]);
+      const idxUpdDate = findColumnIndex(headers, ["updateddate", "updatedat", "settlementdate"]);
+      const idxStatus  = findColumnIndex(headers, ["status", "txnstatus", "transactionstatus"]);
+      const idxAmount  = findColumnIndex(headers, ["amount", "txnamount", "transactionamount"]);
+      const idxPosId   = findColumnIndex(headers, ["posid", "terminalid"]);
+      const idxUdf2    = findColumnIndex(headers, ["udf2"]);
+
+      const parsed = [];
+      let minTs = Infinity, maxTs = -Infinity;
+
+      for (let r = headerIdx + 1; r < rawRows.length; r++) {
+        const row = rawRows[r];
+        if (!row || !row.length) continue;
+
+        const rawDate = idxTxnDate !== -1 ? cleanValue(row[idxTxnDate]) : "";
+        const rawUpd  = idxUpdDate !== -1 ? cleanValue(row[idxUpdDate]) : "";
+        const status  = idxStatus  !== -1 ? cleanValue(row[idxStatus]).toUpperCase() : "";
+        const amount  = idxAmount  !== -1 ? parseAmount(row[idxAmount]) : 0;
+        const posId   = idxPosId   !== -1 ? cleanValue(row[idxPosId]) : "";
+        const udf2    = idxUdf2    !== -1 ? cleanValue(row[idxUdf2]) : "";
+
+        if (!rawDate && amount === 0 && !status) continue;
+
+        const ts = parseLocalTimestamp(rawDate);
+        if (ts !== null) {
+          if (ts < minTs) minTs = ts;
+          if (ts > maxTs) maxTs = ts;
+        }
+
+        parsed.push({
+          id: r,
+          txnDateRaw: rawDate,
+          txnTs: ts,
+          updDateRaw: rawUpd,
+          updTs: parseLocalTimestamp(rawUpd),
+          status,
+          amount,
+          posId,
+          udf2
+        });
+      }
+
+      if (parsed.length === 0) {
+        throw new Error("No valid transaction rows could be extracted from the file.");
+      }
+
+      state.allRows = parsed;
+      state.fileName = fileName;
+      state.minTs = Number.isFinite(minTs) ? minTs : null;
+      state.maxTs = Number.isFinite(maxTs) ? maxTs : null;
+      state.fromTs = state.minTs;
+      state.toTs = state.maxTs;
+      state.udf2Edits = {};
+
+      // Default Status filter to SUCCESS if present, else ALL
+      const hasSuccess = parsed.some(x => x.status === "SUCCESS");
+      state.filters = {
+        status: hasSuccess ? "SUCCESS" : "ALL",
+        amount: "ALL",
+        posId: "ALL",
+        udf2: "ALL"
+      };
+
+      $("fromDateTime").value = toDateTimeLocal(state.fromTs);
+      $("toDateTime").value = toDateTimeLocal(state.toTs);
+      $("fileInfo").textContent = `Loaded: ${fileName} (${parsed.length.toLocaleString("en-IN")} rows)`;
+      $("fileInfo").style.display = "block";
+      $("filterBar").style.display = "flex";
+      $("summaryGrid").style.display = "grid";
+      $("reportCard").style.display = "block";
+      $("btnPrint").disabled = false;
+      $("btnExport").disabled = false;
+
+      clearError();
+      render();
+      showToast(`Loaded ${parsed.length.toLocaleString("en-IN")} transactions`);
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      clearError();
+      const name = file.name.toLowerCase();
+      try {
+        if (name.endsWith(".csv")) {
+          const reader = new FileReader();
+          reader.onload = e => {
+            try {
+              const rows = parseCSV(e.target.result);
+              processRawRows(rows, file.name);
+            } catch (err) {
+              showError(err.message || "Failed to parse CSV file.");
+            }
+          };
+          reader.onerror = () => showError("Could not read CSV file from disk.");
+          reader.readAsText(file, "UTF-8");
+        } else if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
+          if (typeof XLSX === "undefined") {
+            throw new Error("Excel parser (SheetJS) is unavailable offline. Please upload a .csv file.");
+          }
+          const reader = new FileReader();
+          reader.onload = e => {
+            try {
+              const data = new Uint8Array(e.target.result);
+              const wb = XLSX.read(data, { type: "array" });
+              const firstSheet = wb.SheetNames[0];
+              const rows = XLSX.utils.sheet_to_json(wb.Sheets[firstSheet], { header: 1, raw: false, defval: "" });
+              processRawRows(rows, file.name);
+            } catch (err) {
+              showError(err.message || "Failed to parse Excel file.");
+            }
+          };
+          reader.onerror = () => showError("Could not read Excel file from disk.");
+          reader.readAsArrayBuffer(file);
+        } else {
+          throw new Error("Unsupported file format. Please upload a .csv, .xlsx, or .xls file.");
+        }
+      } catch (err) {
+        showError(err.message || "Failed to read file.");
+      }
+    }
+
+    function getDateFilteredRows() {
+      return state.allRows.filter(r => {
+        if (r.txnTs === null) return true;
+        if (state.fromTs !== null && r.txnTs < state.fromTs) return false;
+        if (state.toTs !== null && r.txnTs > state.toTs) return false;
+        return true;
+      });
+    }
+
+    function naturalSort(a, b) {
+      return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
+    }
+
+    function populateDropdowns(dateRows) {
+      // Status
+      const statusCounts = {};
+      const posCounts = {};
+      const udf2Counts = {};
+      const amtCounts = {};
+      let lowRangeCount = 0, highRangeCount = 0;
+
+      for (const r of dateRows) {
+        const st = r.status || "(Blank)";
+        statusCounts[st] = (statusCounts[st] || 0) + 1;
+
+        const pid = r.posId || "(Blank)";
+        posCounts[pid] = (posCounts[pid] || 0) + 1;
+
+        const u2 = (state.udf2Edits[r.id] !== undefined ? state.udf2Edits[r.id] : r.udf2) || "(Blank)";
+        udf2Counts[u2] = (udf2Counts[u2] || 0) + 1;
+
+        amtCounts[r.amount] = (amtCounts[r.amount] || 0) + 1;
+        if (r.amount >= 1 && r.amount <= 1499) lowRangeCount++;
+        else if (r.amount >= 1500) highRangeCount++;
+      }
+
+      // Build Status select
+      const selStatus = $("filterStatus");
+      const statusOpts = [`<option value="ALL">All Status (${dateRows.length})</option>`];
+      Object.keys(statusCounts).sort(naturalSort).forEach(k => {
+        statusOpts.push(`<option value="${escapeHtml(k)}">${escapeHtml(k)} (${statusCounts[k]})</option>`);
+      });
+      selStatus.innerHTML = statusOpts.join("");
+      selStatus.value = state.filters.status;
+
+      // Build Amount select
+      const selAmt = $("filterAmount");
+      const amtOpts = [
+        `<option value="ALL">All Amounts (${dateRows.length})</option>`,
+        `<option value="RANGE_LOW">₹1 – ₹1,499 (${lowRangeCount})</option>`,
+        `<option value="RANGE_HIGH">₹1,500+ (${highRangeCount})</option>`
+      ];
+      Object.keys(amtCounts).map(Number).sort((a, b) => a - b).forEach(val => {
+        amtOpts.push(`<option value="${val}">${formatINR(val)} (${amtCounts[val]})</option>`);
+      });
+      selAmt.innerHTML = amtOpts.join("");
+      selAmt.value = state.filters.amount;
+
+      // Build POS_ID select
+      const selPos = $("filterPosId");
+      const posOpts = [`<option value="ALL">All POS_ID (${dateRows.length})</option>`];
+      Object.keys(posCounts).sort(naturalSort).forEach(k => {
+        posOpts.push(`<option value="${escapeHtml(k)}">${escapeHtml(k)} (${posCounts[k]})</option>`);
+      });
+      selPos.innerHTML = posOpts.join("");
+      selPos.value = state.filters.posId;
+
+      // Build UDF2 select
+      const selUdf2 = $("filterUdf2");
+      const udf2Opts = [`<option value="ALL">All UDF2 (${dateRows.length})</option>`];
+      Object.keys(udf2Counts).sort(naturalSort).forEach(k => {
+        udf2Opts.push(`<option value="${escapeHtml(k)}">${escapeHtml(k)} (${udf2Counts[k]})</option>`);
+      });
+      selUdf2.innerHTML = udf2Opts.join("");
+      selUdf2.value = state.filters.udf2;
+
+      return Object.keys(posCounts).filter(k => k !== "(Blank)").length;
+    }
+
+    function getFilteredSortedRows(dateRows) {
+      const f = state.filters;
+      const filtered = dateRows.filter(r => {
+        const st = r.status || "(Blank)";
+        if (f.status !== "ALL" && st !== f.status) return false;
+
+        const pid = r.posId || "(Blank)";
+        if (f.posId !== "ALL" && pid !== f.posId) return false;
+
+        const u2 = (state.udf2Edits[r.id] !== undefined ? state.udf2Edits[r.id] : r.udf2) || "(Blank)";
+        if (f.udf2 !== "ALL" && u2 !== f.udf2) return false;
+
+        if (f.amount === "RANGE_LOW") {
+          if (!(r.amount >= 1 && r.amount <= 1499)) return false;
+        } else if (f.amount === "RANGE_HIGH") {
+          if (!(r.amount >= 1500)) return false;
+        } else if (f.amount !== "ALL") {
+          if (Math.abs(r.amount - Number(f.amount)) > 0.001) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const ta = a.txnTs ?? 0;
+        const tb = b.txnTs ?? 0;
+        if (ta !== tb) return state.sortDir === "asc" ? ta - tb : tb - ta;
+        return a.id - b.id;
+      });
+      return filtered;
+    }
+
+    function render() {
+      const dateRows = getDateFilteredRows();
+      const uniquePosCount = populateDropdowns(dateRows);
+      const rows = getFilteredSortedRows(dateRows);
+
+      $("sortIndicator").textContent = state.sortDir === "asc" ? "▲" : "▼";
+
+      const lowRows = rows.filter(r => r.amount >= 1 && r.amount <= 1499);
+      const highRows = rows.filter(r => r.amount >= 1500);
+      const lowSum = lowRows.reduce((s, r) => s + r.amount, 0);
+      const highSum = highRows.reduce((s, r) => s + r.amount, 0);
+      const grandSum = rows.reduce((s, r) => s + r.amount, 0);
+
+      $("cardTotalCount").textContent = rows.length.toLocaleString("en-IN");
+      $("cardPosCount").textContent = `${uniquePosCount} POS IDs found`;
+      $("cardLowTotal").textContent = formatINR(lowSum);
+      $("cardLowCount").textContent = `${lowRows.length.toLocaleString("en-IN")} txns`;
+      $("cardHighTotal").textContent = formatINR(highSum);
+      $("cardHighCount").textContent = `${highRows.length.toLocaleString("en-IN")} txns`;
+      $("cardGrandTotal").textContent = formatINR(grandSum);
+
+      const rangeText = `${state.fromTs ? formatDisplayDate(state.fromTs) : "Start"} to ${state.toTs ? formatDisplayDate(state.toTs) : "End"}`;
+      $("cardDateRange").textContent = rangeText;
+      $("printMeta").textContent = `Period: ${rangeText} | Status: ${state.filters.status} | POS_ID: ${state.filters.posId}`;
+
+      const tbody = $("reportBody");
+      const html = [];
+      const showIndividualLow = state.filters.amount === "RANGE_LOW" || (state.filters.amount !== "ALL" && state.filters.amount !== "RANGE_HIGH" && Number(state.filters.amount) < 1500);
+
+      let sr = 1;
+      if (!showIndividualLow && lowRows.length > 0) {
+        html.push(`
+          <tr class="summary-row">
+            <td class="center">—</td>
+            <td colspan="2">Summary: ₹1 – ₹1,499 (${lowRows.length.toLocaleString("en-IN")} transactions)</td>
+            <td>${escapeHtml(state.filters.status)}</td>
+            <td class="num">${formatINR(lowSum)}</td>
+            <td>${escapeHtml(state.filters.posId)}</td>
+            <td>Combined Total</td>
+          </tr>
+        `);
+      }
+
+      const displayList = showIndividualLow ? rows : highRows;
+      for (const r of displayList) {
+        const u2Val = state.udf2Edits[r.id] !== undefined ? state.udf2Edits[r.id] : r.udf2;
+        const stClass = r.status === "SUCCESS" ? "status-success" : "status-other";
+        html.push(`
+          <tr>
+            <td class="center">${sr++}</td>
+            <td>${escapeHtml(formatDisplayDate(r.txnTs, r.txnDateRaw))}</td>
+            <td>${escapeHtml(formatDisplayDate(r.updTs, r.updDateRaw))}</td>
+            <td><span class="status-pill ${stClass}">${escapeHtml(r.status || "-")}</span></td>
+            <td class="num">${formatINR(r.amount)}</td>
+            <td>${escapeHtml(r.posId || "-")}</td>
+            <td>
+              <input type="text" class="udf2-input" data-row-id="${r.id}" value="${escapeHtml(u2Val)}" placeholder="Type or write..." />
+            </td>
+          </tr>
+        `);
+      }
+
+      if (rows.length === 0) {
+        html.push(`<tr><td colspan="7" class="center" style="padding:20px;color:#64748b;">No transactions match the current filters.</td></tr>`);
+      } else {
+        html.push(`
+          <tr class="grand-total-row">
+            <td colspan="4" class="num">Grand Total (${rows.length.toLocaleString("en-IN")} transactions)</td>
+            <td class="num">${formatINR(grandSum)}</td>
+            <td colspan="2"></td>
+          </tr>
+        `);
+      }
+
+      tbody.innerHTML = html.join("");
+
+      const modeText = showIndividualLow ? "individual ₹1–₹1,499 rows" : "₹1–₹1,499 summary + ₹1,500+ rows";
+      $("stripInfo").innerHTML = `Showing <strong>${rows.length.toLocaleString("en-IN")}</strong> filtered txns (${modeText}) &bull; <strong>${uniquePosCount}</strong> POS IDs found`;
+    }
+
+    function exportReport() {
+      const dateRows = getDateFilteredRows();
+      const rows = getFilteredSortedRows(dateRows);
+      if (rows.length === 0) {
+        showToast("No rows to export.");
+        return;
+      }
+
+      const lowRows = rows.filter(r => r.amount >= 1 && r.amount <= 1499);
+      const highRows = rows.filter(r => r.amount >= 1500);
+      const lowSum = lowRows.reduce((s, r) => s + r.amount, 0);
+      const grandSum = rows.reduce((s, r) => s + r.amount, 0);
+      const showIndividualLow = state.filters.amount === "RANGE_LOW" || (state.filters.amount !== "ALL" && state.filters.amount !== "RANGE_HIGH" && Number(state.filters.amount) < 1500);
+
+      const sheetData = [["#", "Transaction_Date", "Updated_Date", "Status", "Amount", "POS_ID", "UDF2"]];
+      if (!showIndividualLow && lowRows.length > 0) {
+        sheetData.push(["-", `Summary ₹1–₹1,499 (${lowRows.length} txns)`, "", state.filters.status, Number(lowSum.toFixed(2)), state.filters.posId, "Combined Total"]);
+      }
+      const list = showIndividualLow ? rows : highRows;
+      list.forEach((r, idx) => {
+        const u2 = state.udf2Edits[r.id] !== undefined ? state.udf2Edits[r.id] : r.udf2;
+        sheetData.push([
+          idx + 1,
+          formatDisplayDate(r.txnTs, r.txnDateRaw),
+          formatDisplayDate(r.updTs, r.updDateRaw),
+          r.status,
+          Number(r.amount.toFixed(2)),
+          r.posId,
+          u2
+        ]);
+      });
+      sheetData.push(["", `Grand Total (${rows.length} txns)`, "", "", Number(grandSum.toFixed(2)), "", ""]);
+      const note = $("comNote").value.trim();
+      if (note) sheetData.push(["Com -", note]);
+
+      if (typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.aoa_to_sheet(sheetData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Paytm Report");
+        XLSX.writeFile(wb, "Paytm_Report.xlsx");
+        showToast("Exported Paytm_Report.xlsx");
+      } else {
+        const csvLines = sheetData.map(row =>
+          row.map(cell => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")
+        ).join("\r\n");
+        const blob = new Blob(["\uFEFF" + csvLines], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Paytm_Report.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported Paytm_Report.csv (Offline fallback)");
+      }
+    }
+
+    // Event Wiring
+    const dropZone = $("dropZone");
+    const fileInput = $("fileInput");
+
+    $("btnSelectFile").addEventListener("click", e => {
+      e.stopPropagation();
+      fileInput.click();
+    });
+    dropZone.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", e => {
+      if (e.target.files && e.target.files[0]) {
+        handleFile(e.target.files[0]);
+      }
+      fileInput.value = "";
+    });
+
+    ["dragenter", "dragover"].forEach(ev => {
+      dropZone.addEventListener(ev, e => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(ev => {
+      dropZone.addEventListener(ev, e => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove("dragover");
+      });
+    });
+
+    dropZone.addEventListener("drop", e => {
+      const files = e.dataTransfer?.files;
+      if (files && files[0]) handleFile(files[0]);
+    });
+
+    $("btnApplyFilter").addEventListener("click", () => {
+      const fVal = $("fromDateTime").value;
+      const tVal = $("toDateTime").value;
+      state.fromTs = fVal ? new Date(fVal).getTime() : null;
+      state.toTs = tVal ? new Date(tVal).getTime() : null;
+      render();
+      showToast("Date-Time filter applied");
+    });
+
+    $("btnResetAll").addEventListener("click", () => {
+      state.fromTs = state.minTs;
+      state.toTs = state.maxTs;
+      $("fromDateTime").value = toDateTimeLocal(state.minTs);
+      $("toDateTime").value = toDateTimeLocal(state.maxTs);
+      const hasSuccess = state.allRows.some(r => r.status === "SUCCESS");
+      state.filters = {
+        status: hasSuccess ? "SUCCESS" : "ALL",
+        amount: "ALL",
+        posId: "ALL",
+        udf2: "ALL"
+      };
+      render();
+      showToast("All filters reset");
+    });
+
+    $("btnClearColFilters").addEventListener("click", () => {
+      state.filters = { status: "ALL", amount: "ALL", posId: "ALL", udf2: "ALL" };
+      render();
+    });
+
+    $("filterStatus").addEventListener("change", e => { state.filters.status = e.target.value; render(); });
+    $("filterAmount").addEventListener("change", e => { state.filters.amount = e.target.value; render(); });
+    $("filterPosId").addEventListener("change", e => { state.filters.posId = e.target.value; render(); });
+    $("filterUdf2").addEventListener("change", e => { state.filters.udf2 = e.target.value; render(); });
+
+    $("thSortDate").addEventListener("click", () => {
+      state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+      render();
+    });
+
+    $("reportBody").addEventListener("input", e => {
+      if (e.target.classList.contains("udf2-input")) {
+        const id = Number(e.target.dataset.rowId);
+        state.udf2Edits[id] = e.target.value;
+      }
+    });
+
+    $("btnPrint").addEventListener("click", () => window.print());
+    $("btnExport").addEventListener("click", exportReport);
+  </script>
+</body>
+</html>
