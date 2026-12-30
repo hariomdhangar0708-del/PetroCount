@@ -1606,11 +1606,19 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     #extraCashListWrap .dsm-entry-row .dsm-minus-name,
     #creditMinusListWrap .dsm-entry-row .dsm-mini-name,
     #creditMinusListWrap .dsm-entry-row .dsm-minus-name {
-      flex: 1 1 auto !important;
-      min-width: 0 !important;
+      flex: 1 1 150px !important;
+      min-width: 118px !important;
       width: auto !important;
-      max-width: none !important;
+      max-width: 220px !important;
       box-sizing: border-box !important;
+    }
+    /* Keep Amount compact while giving Name / Detail enough room to read. */
+    #extraCashListWrap .dsm-entry-row .dsm-mini-inp,
+    #creditMinusListWrap .dsm-entry-row .dsm-mini-inp {
+      flex: 0 0 70px !important;
+      width: 70px !important;
+      min-width: 70px !important;
+      max-width: 70px !important;
     }
     #extraCashListWrap .dsm-entry-row .dsm-sign-btn,
     #creditMinusListWrap .dsm-entry-row .dsm-sign-btn {
@@ -1827,6 +1835,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); saveAsNewFile()">💾 Save As</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); window.print()">🖨️ Print Shift Sheet</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openShortcutsGuideModal()">⌨️ Keyboard Shortcuts</button>
+      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openPaytmReport()">📊 Paytm Report</button>
     </div>
     <div style="padding:10px 14px; border-top:1px solid #e5e7eb; margin-top:auto; background:#f8fafc;">
       <div class="drawer-footer-row">
@@ -5091,13 +5100,22 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     /* Full Day Report (Combines all saved shifts of Selected Date + Current Shift) */
     // Clean Modular Helpers for Full Day Report (24 Hr)
     function _fdCollectDayShifts(targetDate) {
-      const hist = getHistoryList().filter(h => h.date === targetDate);
+      const hist = getHistoryList().filter(h => h && h.date === targetDate && h.snapshot);
       const shiftsMap = new Map();
+      const shiftKey = (sh) => String((sh && sh.meta && sh.meta.shift) || '').trim().toLowerCase();
+      // History can contain a stale header shift label; use the shift stored inside
+      // its actual snapshot so the same shift is never counted twice.
       hist.slice().reverse().forEach(h => {
-        if (h.snapshot) shiftsMap.set(h.shift, h.snapshot);
+        const snap = h.snapshot;
+        const snapDate = String((snap.meta && snap.meta.date) || h.date || '').trim();
+        const key = shiftKey(snap) || String(h.shift || '').trim().toLowerCase();
+        if (!key || (snapDate && snapDate !== targetDate)) return;
+        shiftsMap.set(key, snap);
       });
-      if (state && state.meta && state.meta.shift) {
-        shiftsMap.set(state.meta.shift, state);
+      const currentDate = String((state && state.meta && state.meta.date) || getActiveBusinessDate() || '').trim();
+      const currentKey = shiftKey(state);
+      if (state && state.meta && currentKey && currentDate === targetDate && !/^full\s*day/i.test(currentKey)) {
+        shiftsMap.set(currentKey, state);
       }
       const allMapVals = Array.from(shiftsMap.values());
       const realOnlyShifts = allMapVals.filter(sh => sh && sh.meta && !/^full\s*day/i.test(String(sh.meta.shift || '').trim()));
@@ -5146,6 +5164,32 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         const op = parseFloat(it.open) || 0;
         return { ...it, open: op, close: Math.max(0, op - (parseFloat(it.qty) || 0)) };
       });
+    }
+
+    function openFullDayPartyBreakdown(cash, digital, credit) {
+      const c = Number.isFinite(Number(cash)) ? Number(cash) : 0;
+      const d = Number.isFinite(Number(digital)) ? Number(digital) : 0;
+      const cr = Number.isFinite(Number(credit)) ? Number(credit) : 0;
+      const cashDigital = c + d;
+      const body = `
+        <div style="display:grid; gap:9px; font-size:13.5px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 11px; border:1px solid #86efac; border-radius:7px; background:#f0fdf4;">
+            <span style="font-weight:800; color:#166534;">Party Cash</span><b style="color:#166534; white-space:nowrap;">₹ ${fmtINR(c)}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 11px; border:1px solid #93c5fd; border-radius:7px; background:#eff6ff;">
+            <span style="font-weight:800; color:#1d4ed8;">Digital / Other</span><b style="color:#1d4ed8; white-space:nowrap;">₹ ${fmtINR(d)}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 11px; border:1px solid #fca5a5; border-radius:7px; background:#fef2f2;">
+            <span style="font-weight:800; color:#b91c1c;">Party Credit</span><b style="color:#b91c1c; white-space:nowrap;">₹ ${fmtINR(cr)}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 11px; border:1.5px solid #64748b; border-radius:7px; background:#f8fafc;">
+            <span style="font-weight:900; color:#0f172a;">Cash + Digital Total</span><b style="color:#0f172a; white-space:nowrap;">₹ ${fmtINR(cashDigital)}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 11px; color:#475569; font-size:12px;">
+            <span>Deposit + Credit (all three)</span><b style="white-space:nowrap;">₹ ${fmtINR(cashDigital + cr)}</b>
+          </div>
+        </div>`;
+      openModalHtml('Party Cash & Digital Breakdown', body, '', false);
     }
 
     function renderFullDayTab() {
@@ -5385,7 +5429,13 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
               <div class="stat-card"><div class="stat-title">24 Hr Oil Sales</div><div class="stat-val">₹ ${fmtINR(grandOilAmt)}</div></div>
               <div class="card-op eq" aria-hidden="true">=</div>
               <div class="stat-card blue-card"><div class="stat-title">24 Hr Grand Sales</div><div class="stat-val">₹ ${fmtINR(grandTotalSales)}</div></div>
-              <div class="stat-card green-card"><div class="stat-title">Party Cash | Digital</div><div class="stat-val">₹ ${fmtINR(grandPartyCash)} | ₹ ${fmtINR(grandPartyDigital)}</div></div>
+              <div class="stat-card green-card">
+                <div class="stat-title">Party Cash + Digital</div>
+                <div class="stat-val" style="display:flex; align-items:center; justify-content:space-between; gap:6px; white-space:nowrap;">
+                  <span>₹ ${fmtINR(grandPartyCash + grandPartyDigital)}</span>
+                  <button type="button" onclick="openFullDayPartyBreakdown(${Number(grandPartyCash) || 0}, ${Number(grandPartyDigital) || 0}, ${Number(grandPartyCredit) || 0})" title="Breakdown" aria-label="Party Cash, Digital and Credit breakdown" style="width:22px; height:22px; border-radius:50%; border:1px solid #15803d; background:#dcfce7; color:#15803d; font-size:12px; font-weight:900; line-height:1; padding:0; cursor:pointer; flex-shrink:0;">i</button>
+                </div>
+              </div>
             </div>
             ${fuelSectionsHtml}
             ${oilSectionHtml}
@@ -8501,12 +8551,12 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         ? stockRows.filter(s => s.name && s.qty !== '')
         : [];
 
-      const partyDeposits = (state.partyRows || [])
-        .filter(p => (p.party && p.party.trim()) || (parseFloat(p.amount) || 0) !== 0)
+      const partyDeposits = (Array.isArray(state.partyRows) ? state.partyRows : [])
+        .filter(p => p && (String(p.party || '').trim() || (Number(p.amount) || 0) !== 0))
         .map(p => ({
-          party: (p.party || '').trim() || '-',
-          amount: parseFloat(p.amount) || 0,
-          mode: p.mode === 'Other' ? ((p.customMode || '').trim() || 'Other') : (p.mode || 'Cash')
+          party: String(p.party || '').trim() || '-',
+          amount: Number.isFinite(Number(p.amount)) ? Number(p.amount) : 0,
+          mode: p.mode === 'Other' ? (String(p.customMode || '').trim() || 'Other') : (p.mode || 'Cash')
         }));
 
       return {
@@ -8516,9 +8566,9 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         isLast,
         saleLines,
         stockRows: cleanStock,
-        totalAmt: dsmGrandTotal,
-        expAmt: finalCreditExp,
-        expectedNetCash: finalNetCash,
+        totalAmt: Number.isFinite(Number(dsmGrandTotal)) ? Number(dsmGrandTotal) : 0,
+        expAmt: Number.isFinite(Number(finalCreditExp)) ? Number(finalCreditExp) : 0,
+        expectedNetCash: Number.isFinite(Number(finalNetCash)) ? Number(finalNetCash) : 0,
         partyDeposits
       };
     }
@@ -8562,7 +8612,9 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
 
     function updateCashDenomField(field, val) {
       const cd = ensureCashDenom();
-      cd[field] = val;
+      // Keep the exact in-progress value (including blank) so deleting the last note
+      // immediately clears the old Excess / Short badge instead of retaining stale data.
+      cd[field] = field === 'bankName' ? String(val == null ? '' : val) : String(val == null ? '' : val);
       persistOnly();
       refreshDenomUI();
     }
@@ -8585,15 +8637,17 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       }
       const matchTopEl = document.getElementById('denomMatchBadgeTop');
       if ((matchEl || matchTopEl) && currentParchaData) {
-        const expectedRounded = Math.round(currentParchaData.expectedNetCash || 0);
-        const diff = Math.round(ds.finalTotal) - expectedRounded;
-        let cls = 'pill-green', txt = '✅ DSM कुल नेट से बिल्कुल बराबर';
+        const expectedValue = Number(currentParchaData.expectedNetCash);
+        const expectedRounded = Math.round(Number.isFinite(expectedValue) ? expectedValue : 0);
+        const diff = Math.round(Number.isFinite(Number(ds.finalTotal)) ? Number(ds.finalTotal) : 0) - expectedRounded;
+        const _isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+        let cls = 'pill-green', txt = _isEn ? '✅ Exact match with DSM Net' : '✅ DSM कुल नेट से बिल्कुल बराबर';
         if (diff < 0) {
           cls = 'pill-red';
-          txt = '⚠️ कम (Short): ₹ ' + fmtQtySlip(Math.abs(diff));
+          txt = _isEn ? '⚠️ Short: ₹ ' + fmtQtySlip(Math.abs(diff)) : '⚠️ कम (Short): ₹ ' + fmtQtySlip(Math.abs(diff));
         } else if (diff > 0) {
           cls = 'pill-green';
-          txt = '➕ ज़्यादा (Excess): ₹ ' + fmtQtySlip(diff);
+          txt = _isEn ? '➕ Excess: ₹ ' + fmtQtySlip(diff) : '➕ ज़्यादा (Excess): ₹ ' + fmtQtySlip(diff);
         }
         if (matchEl) { matchEl.className = cls; matchEl.textContent = txt; }
         if (matchTopEl) { matchTopEl.className = cls; matchTopEl.textContent = txt; }
@@ -8603,11 +8657,12 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     }
 
     function buildDenomPrintHtml(ds) {
+      const _isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
       const activeRows = ds.rows.filter(r => r.count > 0);
       if (!activeRows.length && ds.coinVal <= 0) return '';
       return `
         <div style="margin-top:12px; padding-top:10px; border-top:1.5px dashed #0f172a;">
-          <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#1e3a8a; margin-bottom:4px;">Cash Denomination</div>
+          <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#1e3a8a; margin-bottom:4px;">${_isEn ? 'Cash Denomination' : 'नोट गिनती (Cash Denomination)'}</div>
           ${activeRows.map(r => `<div style="font-size:13px; font-weight:700;">${r.denom} × ${r.count} = ${fmtQtySlip(r.amount)}</div>`).join('')}
           <div style="margin-top:6px; padding-top:5px; border-top:1px solid #cbd5e1; font-size:13.5px; font-weight:800;">
             ${fmtQtySlip(ds.notesTotal)}${ds.bankName ? ' — ' + escAttr(ds.bankName) : ''}
@@ -8621,9 +8676,20 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     }
 
     function renderParchaModal(stockRows) {
+      const _isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
       const mb = document.querySelector('#modalWrap .modal-bottom');
       if (mb) mb.style.display = '';
-      const data = buildParchaData(stockRows);
+      let data;
+      try {
+        data = buildParchaData(Array.isArray(stockRows) ? stockRows : []);
+      } catch (err) {
+        console.error('Shift Slip data rebuild failed; retrying with normalized saved rows.', err);
+        // Legacy/partially edited saved rows should not prevent the slip from opening.
+        if (!Array.isArray(state.partyRows)) state.partyRows = [];
+        if (!Array.isArray(state.dsmRows)) state.dsmRows = [];
+        if (!Array.isArray(state.oils)) state.oils = [];
+        data = buildParchaData(Array.isArray(stockRows) ? stockRows : []);
+      }
       currentParchaData = data;
       const cd = ensureCashDenom();
       const ds = calcDenomSummary();
@@ -8651,9 +8717,9 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const denomRowsHtml = ds.rows.map(r => `
         <tr>
           <td style="width:68px; font-weight:900; font-size:14px; color:#0f172a; white-space:nowrap;">₹ ${r.denom}</td>
-          <td style="width:34px; text-align:center;"><button type="button" class="denom-step-btn denom-step-minus" title="1 घटाएं" onclick="stepCashDenom(${r.denom}, -1)">−</button></td>
-          <td style="width:84px; text-align:center;"><input type="number" min="0" step="1" id="denomInp_${r.denom}" class="denom-cnt-inp" placeholder="0" value="${escAttr(cd['d' + r.denom])}" oninput="updateCashDenomField('d${r.denom}', this.value)" /></td>
-          <td style="width:34px; text-align:center;"><button type="button" class="denom-step-btn denom-step-plus" title="1 बढ़ाएं" onclick="stepCashDenom(${r.denom}, 1)">+</button></td>
+          <td style="width:34px; text-align:center;"><button type="button" class="denom-step-btn denom-step-minus" title="${_isEn ? 'Decrease by 1' : '1 घटाएं'}" onclick="stepCashDenom(${r.denom}, -1)">−</button></td>
+          <td style="width:84px; text-align:center;"><input type="number" min="0" step="1" id="denomInp_${r.denom}" class="denom-cnt-inp" placeholder="0" value="${escAttr(cd['d' + r.denom])}" oninput="updateCashDenomField('d${r.denom}', this.value)" onchange="updateCashDenomField('d${r.denom}', this.value)" /></td>
+          <td style="width:34px; text-align:center;"><button type="button" class="denom-step-btn denom-step-plus" title="${_isEn ? 'Increase by 1' : '1 बढ़ाएं'}" onclick="stepCashDenom(${r.denom}, 1)">+</button></td>
           <td style="width:20px; text-align:center; font-weight:800; color:#64748b;">=</td>
           <td id="denomAmt_${r.denom}" style="text-align:right; font-weight:800; font-size:14px; color:#1e3a8a; white-space:nowrap;">₹ ${fmtQtySlip(r.amount)}</td>
         </tr>
@@ -8686,7 +8752,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
 
           ${(data.partyDeposits && data.partyDeposits.length) ? `
             <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #94a3b8;">
-              <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#1e3a8a; margin-bottom:4px;">Party Deposit (जमा)</div>
+              <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#1e3a8a; margin-bottom:4px;">${_isEn ? 'PARTY DEPOSIT' : 'PARTY DEPOSIT (जमा)'}</div>
               <div style="display:flex; flex-direction:column; gap:3px; font-size:13px; font-weight:700; color:#111827;">
                 ${data.partyDeposits.map((p, i) => `
                   <div style="display:flex; justify-content:space-between; gap:8px;">
@@ -8705,7 +8771,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
 
         <div class="parcha-denom-inputs denom-clean-box">
           <div class="denom-clean-top">
-            <span style="font-weight:800; font-size:13px;">💵 नोट गिनती (Cash Denomination)</span>
+            <span style="font-weight:800; font-size:13px;">💵 ${_isEn ? 'Cash Denomination' : 'नोट गिनती (Cash Denomination)'}</span>
             <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span style="font-size:12px; font-weight:700; color:#fde047;">DSM Net Target: ₹ ${fmtQtySlip(Math.round(data.expectedNetCash))}</span>
               <span id="denomMatchBadgeTop" style="font-size:11.5px;"></span>
@@ -8725,8 +8791,8 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
               <input type="text" placeholder="Bank Name (e.g. SBI Limit)" value="${escAttr(cd.bankName || '')}" style="flex:1; min-width:140px; max-width:210px; padding:4px 8px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700;" oninput="updateCashDenomField('bankName', this.value)" />
             </div>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-              <span style="font-weight:700; color:#334155;">Coin (सिक्के):</span>
-              <input type="number" min="0" step="1" placeholder="0" value="${escAttr(cd.coin)}" style="width:120px; padding:4px 8px; border:1.5px solid #94a3b8; border-radius:5px; text-align:right; font-weight:800;" oninput="updateCashDenomField('coin', this.value)" />
+              <span style="font-weight:700; color:#334155;">${_isEn ? 'Coin:' : 'Coin (सिक्के):'}</span>
+              <input type="number" min="0" step="1" placeholder="0" value="${escAttr(cd.coin)}" style="width:120px; padding:4px 8px; border:1.5px solid #94a3b8; border-radius:5px; text-align:right; font-weight:800;" oninput="updateCashDenomField('coin', this.value)" onchange="updateCashDenomField('coin', this.value)" />
             </div>
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 10px; background:#eff6ff; border:2px solid #2563eb; border-radius:7px;">
               <span style="font-size:15px; font-weight:900; color:#1d4ed8;">Final Total: ₹ <span id="denomFinalTotal">${fmtQtySlip(ds.finalTotal)}</span></span>
@@ -12944,5 +13010,22 @@ window.addEventListener('DOMContentLoaded', async () => {
 })();
 
   </script>
+
+<div id="paytmReportModal" style="display:none; position:fixed; inset:0; background:#fff; z-index:9999;">
+  <div style="padding:8px 16px; background:#0f172a; color:#fff; display:flex; justify-content:space-between; align-items:center;">
+    <strong>Paytm Report</strong>
+    <button onclick="closePaytmReport()" style="padding:4px 12px; cursor:pointer;">Close ✕</button>
+  </div>
+  <iframe src="paytm-report-formatter.html" style="width:100%; height:calc(100vh - 45px); border:none;"></iframe>
+</div>
+
+<script>
+  function openPaytmReport() {
+    document.getElementById('paytmReportModal').style.display = 'block';
+  }
+  function closePaytmReport() {
+    document.getElementById('paytmReportModal').style.display = 'none';
+  }
+</script>
 </body>
 </html>
